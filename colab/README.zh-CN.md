@@ -1,52 +1,123 @@
 # 在 Colab 做 Assignment 1
 
-使用同目录的 **`A1_Colab.ipynb`**。把这个 notebook 文件单独上传到 Colab 即可；它会拉取 `yuw136/CS312` 的固定版本 `d240711`，并写入内嵌的 A1 runner，不需要先把新增文件推送到 GitHub。
+使用 `colab_notebooks/A1_Colab.ipynb`（与 `colab/A1_Colab.ipynb` 同步生成）。
+Notebook 负责 setup、选择实验、启动和 W&B 上传；你在各题 `.py` 中编辑
+`RUNS` 和 `analyze(runs)`。训练直接使用 Colab GPU，不需要 Modal。
 
-推荐顺序是：**pilot 短跑 → 一个默认学习率基线 → 三个学习率对照**。A1 不依赖课程提供的 checkpoint，也不需要课程 Modal workspace。它使用仓库现有的本地 CUDA trainer；原始入口和配置方式见 [非 Modal 指南](../gpu/README.md) 与 [A1 P1 starter](../experiments/a1_basics/p1_hyperparameters.py)。
+## 代码上传位置
 
-## 第一次使用
+在仓库根目录运行 `python -m colab.prepare_upload`，将生成的
+**`colab_notebooks/CS312-code.zip`** 上传到 **`MyDrive/CS312/code/CS312-code.zip`**。
+Notebook 第 1 步首次解压后，可编辑目录如下：
 
-先用 CPU runtime 完成数据准备，再切 GPU，避免下载占用 GPU 时间。以下编号对应 notebook 的操作顺序。
+```text
+我的云端硬盘 / CS312 / code / CS312 /
+├── train.py
+├── modeling.py
+├── colab/
+└── experiments/a1_basics/
+    ├── pilot.py
+    ├── p1_hyperparameters.py
+    └── ...
+```
 
-1. **挂载 Drive、拉取固定版本。** 运行第 1 节，完成 Drive 授权，确认输出的仓库版本和保存路径。
-2. **加载最少依赖。** 运行第 2 节。它沿用 Colab 自带的 CUDA PyTorch，不执行仓库的 `uv sync`。
-3. **把数据准备到 Drive，只做一次。** 将 `PREPARE_DRIVE_DATA = True`，运行第 3 节。下载约 **19.7 GB** 的完整原始 token 数据；仓库 downloader 会检查文件大小与 SHA-256，完成后在 Drive 的 `data_release.json` 中记录固定的 Hugging Face 数据版本。成功后把开关改回 `False`。不要因为 pilot 只用少量序列，就预计下载量也会相应减小。
-4. **切换 GPU runtime。** 在 Colab 的“更改运行时类型”中选择 GPU；订阅账号如果能选 A100，优先 A100，否则可选 L4。重新连接后重跑第 1、2 节；第 3 节保持 `False`，使用 Drive 上已经验证的数据。GPU 型号与可用性由 Colab 实际分配决定。
-5. **复制训练数据到本机盘。** 运行第 5 节，将 Drive 数据复制到 `/content`。训练从本机盘读 token，checkpoint 和日志存回 Drive。runtime 更换后通常需要再次复制。
-6. **写入 A1 runner。** 运行第 6 节。runner 已内嵌在 notebook 中，无需另行上传 Python 文件。
-7. **选择一个实验。** 运行配置单元格，先设 `MODE = "pilot"`、`RUN_INDEX = 0`，并为这批实验设置清晰、唯一的 `RUN_BATCH`。
-8. **明确启动选中的任务。** 第 8 节的 `RUN_TRAINING` 默认是 `False`；勾选为 `True` 后运行启动单元格。它只运行 `RUN_INDEX` 指向的一个任务，每次使用新的 Python 进程；切换索引后，需要重新运行配置和启动单元格。默认开关避免“全部运行”直接开始训练。
-9. **查看曲线和汇总。** 训练结束后运行绘图单元格。根目录是 `MyDrive/CS312`；checkpoint 和每个任务的日志位于 `a1/ckpts/<run_name>`，图和汇总位于 `a1/plots`。以单元格打印的完整路径为准。
+在 Colab 文件面板中，对应 `/content/drive/MyDrive/CS312/code/CS312/`。
+双击 `.py` 编辑、保存，然后回到 notebook 启动。也可以直接上传完整代码文件夹到这个位置。
+重复 setup 不会覆盖已有工作目录；重新上传 ZIP 也不会自动更新已有目录。
+需要更新代码时，主动替换工作目录中的对应文件。
 
-Drive 需要容纳约 20 GB 原始数据以及训练输出，建议开始前至少有 **30 GB 空间，40 GB 更宽裕**。Colab 订阅不自动增加 Drive 存储配额，请检查自己的 Drive 剩余容量。Colab 官方也建议减少运行中对 Drive 的小文件读写；这里因此把训练数据复制到 `/content`。[Colab FAQ](https://research.google.com/colaboratory/faq.html)
+代码包仅包含 Python 和依赖配置文件，不包含 `.git`、虚拟环境、数据、日志、API key 文件或 notebook 输出。
 
-## 从 pilot 到 A1 P1
+## 首次运行
 
-| 配置 | 用途 | 训练预算 |
-|---|---|---|
-| `MODE = "pilot"` | 检查数据、训练、保存和绘图是否贯通 | 6,400 条序列，100 次 optimizer update |
-| `MODE = "p1_lr"` | 比较学习率，其余条件保持一致 | 每个配置 600,000 条序列；默认 LR 为 `.001`、`.003`、`.01` |
+1. 上传代码包和 notebook，先使用 CPU runtime；第 1 步挂载 Drive、打开代码目录。
+2. 在 Colab Secrets 中添加 `WANDB_API_KEY` 并允许 notebook 访问；第 2 步填写
+   `WANDB_ENTITY`（账号/团队标识）和 `WANDB_PROJECT`，安装依赖并登录。
+3. 第 3 步勾选下载开关，准备约 19.7 GB 的公开数据。已有旧版 notebook 的 Drive
+   数据可以复用。下载器保留文件大小与 SHA-256 校验。
+4. 切到 GPU runtime，重跑第 1–2 步，再运行第 4 步检查 GPU、复制数据。
+5. 第 5 步先选择 `experiments.a1_basics.pilot`，第 6 步预览，第 7 步勾选并启动。
+6. 在 W&B 检查训练曲线，然后运行第 8 步上传分析图。
 
-pilot 的曲线只用于检查流程。完成后切换到 `p1_lr`，先从任务列表中选择 `.003` 的索引做基线，再做其他两个学习率。默认列表有三个任务；使用 `RUN_INDEX = 0`、`1`、`2` 分别选择，并逐个启动。以单元格打印的任务列表为准。
+训练使用 Colab 的 CUDA PyTorch，不执行仓库的 `uv sync`。运行精度在 notebook 中明确设置，
+`MICRO_BATCH_SIZE` 指定每次前向处理序列数的上限，实际有效 batch 仍来自 `.py`。
+当 batch size 不能被该值整除时，runner 使用两者的最大公约数作为 microbatch size。
+实际精度和梯度累积配置会打印并记录。GPU、精度和梯度累积都会影响耗时，
+不能把 Modal H100 的约十分钟直接当作 Colab 的耗时。
 
-默认有效 batch 为 **64**，`num_micro_batches = 16`，即每次处理 4 条序列并累积 16 次梯度，再更新一次参数。若显存不足，优先增加可整除 64 的 microbatch 数，并使用新 run 名，保持有效 batch 和训练预算。runner 会根据 GPU 是否原生支持 BF16 自动选择 BF16 混合精度或 FP32，不假定订阅账号一定获得某个 GPU 或精度能力。
+## 每次实验
 
-每批实验共享 `RUN_BATCH`，每个配置有独立名字和保存目录。改变实验设计、进行独立重复或重新开始时使用新的 `RUN_BATCH`；要续跑同一个实验时保留原值。
+修改 Drive 目录中的题目脚本，例如 P1 的 `RUNS`；保存后选择模块、`RUN_INDEX` 和
+`EXPERIMENT_ID`。同一组对照使用同一个标识，新一组实验换标识。
+每次点击训练只执行选中的配置，并创建新的 W&B run；重复点击会重新训练。
+本版本不保存中途 checkpoint，也不恢复中断训练。脚本的 `save_model=True` 时仍保存最终模型。
 
-不要直接启动 [A1 P2 starter](../experiments/a1_basics/p2_scaling_law_reliability.py)：其原始配置会生成 **24 次完整训练**。先完成 P1，确认单次耗时和资源余量后，再设计自己的小规模对照。
+每次预览、训练和分析都在新 Python 进程中读取最新源码，不复用 notebook 的模块缓存。
+训练和分析的源码快照 ZIP 保存在 `MyDrive/CS312/a1/source_snapshots/`，路径记录在 W&B notes。
+运行中的进程使用独立的 `/content` 快照，不受之后编辑 Drive 文件影响。
 
-## 断线、日志和续跑
+Modal 入口仍可用：在电脑上执行 `uv run python -m experiments.a1_basics.p1_hyperparameters`
+时调用原来的 Modal launcher；Colab 公共 runner 读取同一个 `RUNS`，调用本地 trainer。
 
-runtime 可能在额度用完、闲置或达到生命周期上限时结束；订阅也不保证无限连续运行，具体限制会变化。[Colab FAQ](https://research.google.com/colaboratory/faq.html)
+## 各题如何编写分析
 
-恢复时重跑 Drive 挂载、仓库与依赖单元格，把已有 Drive 数据重新复制到 `/content`，再写入 runner。使用相同的 `MODE`、`RUN_BATCH`、`RUN_INDEX` 和训练配置启动，日志中应出现 `Loading latest checkpoint` 一类的加载提示；恢复位置是最后成功保存的 checkpoint，最后一段尚未保存的计算需要重做。
+每个题目文件暴露以下接口；只改分析函数后，可直接重新运行 notebook 第 8 步，不必训练：
 
-不要通过不断增大 `stop_at_step` 来续跑：保持原始训练配置和学习率调度周期，让 checkpoint 恢复继续执行。改变配置可能形成不同任务，或者改变实验含义。
+```python
+def analyze(runs):
+    import matplotlib.pyplot as plt
 
-runner 使用真实 W&B 的离线模式，并保存本地 JSONL 指标与 RMS 日志，无需 W&B 账号或登录。普通训练和附加 logger 的结果可在 Drive 中查看，绘图单元格直接读取保存的指标。它不会向课程 Modal 提交任务。
+    fig, ax = plt.subplots()
+    for run in runs:
+        rows = [row for row in run["history"] if "val_loss" in row]
+        ax.plot([row["optimizer_step"] + 1 for row in rows],
+                [row["val_loss"] for row in rows], label=run["name"])
+    ax.set(xlabel="Optimizer updates", ylabel="Validation loss")
+    ax.legend()
+    return {"validation_comparison": fig}
+```
 
-## 验证范围
+`runs` 来自 W&B 中相同模块、相同 `EXPERIMENT_ID` 下已完成的训练。每条记录包含：
 
-这份 notebook 面向 A1 的单 GPU 实验。pilot 缩短了训练预算，其数值不能当作课程完整实验结论。完整的 `p1_lr` 保留默认的序列预算与有效 batch，但不同 GPU、精度和执行后端可能带来数值或耗时差异。
+| 字段 | 内容 |
+|---|---|
+| `name` / `id` / `url` | 训练 run 名称、ID、在线链接 |
+| `config` | 实际执行的训练配置 |
+| `summary` | W&B 汇总指标 |
+| `history` | 按 `optimizer_step` 合并并排序的完整指标历史 |
 
-交付前仅做了 notebook 结构、代码静态检查和 helper 的标准库测试，**尚未在真实 Colab GPU 上完成端到端训练**。首次使用应先完成 pilot，再开始完整训练。
+`analyze(runs)` 返回 `{名称: 对象}`，支持 Matplotlib Figure、W&B Table/图表、Plotly Figure 或标量。
+公共 runner 创建独立分析 run、上传并打印链接。脚本中不需要 `wandb.login()`、
+`wandb.init()` 或 `savefig()`。
+
+各题已提供基础分析入口：P1/P4/P5 为 loss 曲线，P2 为已观测的规模与 loss 关系，
+P3 为重复实验的末端 loss 分布，P6 为开始、中间、结束的模块 RMS。
+这些是作业的分析起点；拟合、预测、额外干预及解释仍由你按题意完成。
+默认 RMS 日志不保存全部 activation；原始激活散点图需要脚本中的额外采集函数。
+`TrainConfig.metric_loggers` 中的自定义函数会保留并由训练器调用。
+
+## 结果位置
+
+| 内容 | 位置 |
+|---|---|
+| 可编辑代码 | `MyDrive/CS312/code/CS312/` |
+| 源码快照 | `MyDrive/CS312/a1/source_snapshots/` |
+| 最终模型（启用保存时） | `MyDrive/CS312/a1/models/<run_name>/` |
+| 配置、训练指标、RMS、分析图和表格 | W&B 项目和各 run 的 Workspace |
+| 上传缓存和训练临时文件 | Colab `/content/cs312/` |
+
+分析不在 Drive 保存 PNG/CSV。W&B SDK 自身仍使用 Colab 临时磁盘缓存上传内容。
+在线分析可以单独在 CPU runtime 运行：只需第 1–2 步、选择实验的第 5 步和第 8 步。
+
+## 维护与验证
+
+```powershell
+python -m colab.build_notebook
+python -m colab.prepare_upload
+python -m unittest tests.test_colab_a1 tests.test_a1_analysis tests.test_colab_workspace tests.test_a1_rendering -v
+```
+
+生成器同时更新两份 notebook。自动检查覆盖新进程读取脚本、代码打包、W&B 路由、
+分析数据处理及 notebook 代码语法。安装 Matplotlib 和 W&B 后，最后一项还会用模拟数据
+实际渲染各题图表，并在 W&B offline 模式中验证序列化；未安装则跳过这一项。
+真实 Colab GPU 和 W&B 在线上传需用你的账号运行 pilot 验证。

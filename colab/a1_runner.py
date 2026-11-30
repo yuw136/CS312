@@ -1,175 +1,159 @@
-"""Run one A1 configuration on a Colab GPU with persistent offline metrics."""
+"""Run a script's A1 experiments and publish its analysis to W&B online."""
 from __future__ import annotations
 
 import argparse
 import importlib
-import json
 import os
-import platform
-import subprocess
-import sys
-from dataclasses import asdict, replace
+from dataclasses import replace
 from datetime import datetime, timezone
+from math import gcd
 from pathlib import Path
+from uuid import uuid4
 
 
-def _rows(path: str | Path) -> list[dict]:
-    path = Path(path)
-    if not path.exists():
-        return []
-    lines = path.read_text(encoding="utf-8").splitlines()
-    result = []
-    for index, line in enumerate(lines):
-        if not line.strip():
-            continue
-        try:
-            row = json.loads(line)
-        except json.JSONDecodeError:
-            if index == len(lines) - 1:
-                break  # A killed VM can leave its final append incomplete.
-            raise
-        if not isinstance(row, dict):
-            raise ValueError(f"Expected a JSON object in {path}:{index + 1}")
-        result.append(row)
-    return result
+def experiment_tags(module_name: str, experiment_id: str, kind: str) -> tuple[str, ...]:
+    return ("a1", "colab", f"module:{module_name}", f"experiment:{experiment_id}", kind)
 
 
-def read_history(path: str | Path, checkpoint_ceiling: int | None = None) -> list[dict]:
-    """Merge train/eval rows; ceiling is the number of completed updates."""
+def prepare_config(config, *, module_name, experiment_id, index, model_dir,
+                   precision, micro_batch_size):
+    """Keep the script's experiment and hooks; adapt only its execution settings."""
+    if micro_batch_size < 1:
+        raise ValueError("micro-batch-size must be positive")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    run_name = f"{experiment_id}-r{index}-{stamp}-{uuid4().hex[:8]}"
+    tags = tuple(dict.fromkeys((*config.wandb_tags,
+                               *experiment_tags(module_name, experiment_id, "train"))))
+    # A divisor keeps the effective batch unchanged, including small batch sweeps.
+    micro_batch = gcd(config.batch_size, micro_batch_size)
+    return replace(
+        config,
+        run_name=run_name,
+        model_dir=str(model_dir),
+        precision=precision,
+        num_micro_batches=config.batch_size // micro_batch,
+        resume_from_checkpoint=False,
+        latest_checkpoint_frequency=None,
+        keep_checkpoint_steps=(),
+        force_run=True,
+        wandb_online=True,
+        wandb_entity=os.environ["WANDB_ENTITY"],
+        wandb_project=os.environ["WANDB_PROJECT"],
+        wandb_tags=tags,
+    )
+
+
+def merge_history(rows) -> list[dict]:
+    """Training and evaluation log separately at the same optimizer step."""
     merged = {}
-    for row in _rows(path):
-        if "optimizer_step" not in row:
-            continue
-        step = int(row["optimizer_step"])
-        if checkpoint_ceiling is not None and step >= checkpoint_ceiling:
-            continue
-        merged.setdefault(step, {}).update(row)
+    for row in rows:
+        if row.get("optimizer_step") is not None:
+            step = int(row["optimizer_step"])
+            merged.setdefault(step, {}).update(
+                {key: value for key, value in row.items() if value is not None}
+            )
     return [merged[step] for step in sorted(merged)]
 
 
-def guard_experiment(run_dir: str | Path, config: dict, git_sha: str) -> None:
-    """Reject accidental reuse of a name for another config or source commit."""
-    run_dir = Path(run_dir)
-    run_dir.mkdir(parents=True, exist_ok=True)
-    path = run_dir / "experiment.json"
-    signature = json.loads(json.dumps({"git_sha": git_sha, "config": config}, default=str))
-    if path.exists():
-        if json.loads(path.read_text(encoding="utf-8")) != signature:
-            raise ValueError("Run configuration or Git SHA changed; choose a new run_name.")
-        return
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(signature, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+def fetch_runs(module_name: str, experiment_id: str) -> list[dict]:
+    """Read complete histories, not the API's sampled history() default."""
+    import wandb
 
-
-class JsonlLogger:
-    """Mirror real offline W&B log calls after its init, preserving RMS hooks."""
-
-    def __init__(self, path: str | Path, wandb_module=None):
-        self.path = Path(path)
-        self.wandb = wandb_module
-        self.handle = self.original = self.wrapper = None
-
-    def setup(self, context):
-        self.close()
-        self.wandb = self.wandb or importlib.import_module("wandb")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        rows = [row for row in _rows(self.path)
-                if int(row.get("optimizer_step", -1)) < context.step]
-        temporary = self.path.with_suffix(".jsonl.tmp")
-        with temporary.open("w", encoding="utf-8") as stream:
-            for row in rows:
-                stream.write(json.dumps(row) + "\n")
-        temporary.replace(self.path)
-        self.handle = self.path.open("a", encoding="utf-8")
-        self.original = self.wandb.log
-
-        def log(data, *args, **kwargs):
-            scalar = {}
-            for key, value in data.items():
-                if hasattr(value, "item"):
-                    value = value.item()
-                if value is None or isinstance(value, (str, bool, int, float)):
-                    scalar[key] = value
-            self.handle.write(json.dumps(scalar) + "\n")
-            if "val_loss" in scalar or (int(scalar.get("optimizer_step", -1)) + 1) % 25 == 0:
-                self.handle.flush()
-            return self.original(data, *args, **kwargs)
-
-        self.wrapper = log
-        self.wandb.log = log
-
-    def __call__(self, _context):
-        return {}
-
-    def close(self):
-        if self.original is not None and self.wandb.log is self.wrapper:
-            self.wandb.log = self.original
-        if self.handle is not None:
-            self.handle.close()
-        self.handle = self.original = self.wrapper = None
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", required=True, type=Path)
-    parser.add_argument("--config", required=True, type=Path)
-    args = parser.parse_args()
-    payload = json.loads(args.config.read_text(encoding="utf-8"))
-    repo = args.repo.resolve()
-    os.chdir(repo)
-    sys.path.insert(0, str(repo))
-    os.environ["WANDB_MODE"] = "offline"
-
-    import torch
-    from data import TokenDatasetConfig
-    from metric_logging import AFTER_TRAIN_STEP, MetricLogger
-    from model_config import LMConfig
-    from train import TrainConfig, checked_train_config, train, training_run_name
-
-    if not torch.cuda.is_available():
-        raise RuntimeError("No CUDA GPU is available; select a GPU runtime in Colab.")
-    if "metric_loggers" in payload:
-        raise ValueError("Keep the default RMS loggers; metric_loggers is managed by this runner.")
-    for key in ("wandb_tags", "keep_checkpoint_steps", "ema_decays", "lr_dip"):
-        if payload.get(key) is not None:
-            payload[key] = tuple(payload[key])
-    if isinstance(payload.get("model_config"), dict):
-        payload["model_config"] = LMConfig(**payload["model_config"])
-    for key in ("train_dataset", "val_dataset"):
-        if isinstance(payload.get(key), dict):
-            payload[key] = TokenDatasetConfig(**payload[key])
-    payload.update(wandb_online=True, wandb_entity="local", wandb_project="cs312-a1")
-    config = checked_train_config(TrainConfig(**payload))
-    run_dir = Path(config.model_dir) / training_run_name(config)
-    git_sha = subprocess.check_output(
-        ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
-    signature = asdict(replace(config, metric_loggers=()))
-    signature.pop("metric_loggers")
-    signature["data_root"] = os.environ.get("DL_ALCHEMY_DATA_DIR")
-    signature["data_revision"] = os.environ.get("DL_ALCHEMY_DATA_REVISION", "main")
-    guard_experiment(run_dir, signature, git_sha)
-    wandb_dir = run_dir / "wandb"
-    wandb_dir.mkdir(exist_ok=True)
-    os.environ["WANDB_DIR"] = str(wandb_dir)
-    session = {
-        "started_at": datetime.now(timezone.utc).isoformat(), "git_sha": git_sha,
-        "python": platform.python_version(), "torch": str(torch.__version__),
-        "cuda": torch.version.cuda,
-        "gpus": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
+    project = f"{os.environ['WANDB_ENTITY']}/{os.environ['WANDB_PROJECT']}"
+    filters = {
+        "tags": {"$all": list(experiment_tags(module_name, experiment_id, "train"))},
+        "state": "finished",
     }
-    with (run_dir / "sessions.jsonl").open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(session) + "\n")
-    logger = JsonlLogger(run_dir / "history.jsonl")
-    config = replace(config, metric_loggers=config.metric_loggers + (
-        MetricLogger(AFTER_TRAIN_STEP, logger),))
-    try:
-        train(config)
-    finally:
-        logger.close()
-        import wandb
-        if wandb.run is not None:
-            wandb.finish()
+    return [
+        {
+            "name": run.name,
+            "id": run.id,
+            "url": run.url,
+            "config": dict(run.config),
+            "summary": dict(run.summary),
+            "history": merge_history(run.scan_history()),
+        }
+        for run in wandb.Api().runs(project, filters=filters, order="+created_at")
+    ]
+
+
+def upload_analysis(experiment, module_name: str, experiment_id: str, runs: list[dict]):
+    """Each script returns figures/tables; authentication and upload stay here."""
+    import matplotlib.pyplot as plt
+    from matplotlib.figure import Figure
+    import wandb
+
+    if not runs:
+        raise ValueError("No finished training runs for this module and experiment ID yet.")
+    outputs = experiment.analyze(runs)
+    with wandb.init(
+        entity=os.environ["WANDB_ENTITY"],
+        project=os.environ["WANDB_PROJECT"],
+        name=f"{experiment_id}-analysis",
+        job_type="analysis",
+        group=experiment_id,
+        tags=list(experiment_tags(module_name, experiment_id, "analysis")),
+        config={
+            "module": module_name,
+            "experiment_id": experiment_id,
+            "source_runs": [run["url"] for run in runs],
+            "source_snapshot": os.environ.get("CS312_SOURCE_SNAPSHOT"),
+        },
+    ) as analysis_run:
+        analysis_run.log({
+            key: wandb.Image(value) if isinstance(value, Figure) else value
+            for key, value in outputs.items()
+        })
+        print(f"WANDB_ANALYSIS_URL={analysis_run.url}")
+    for value in outputs.values():
+        if isinstance(value, Figure):
+            plt.close(value)
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("list", "train", "analyze"))
+    parser.add_argument("--module", required=True)
+    parser.add_argument("--experiment-id", required=True)
+    parser.add_argument("--index", type=int, default=0)
+    parser.add_argument("--model-dir", type=Path, default=Path("models"))
+    parser.add_argument("--precision", choices=("mp", "bf16", "fp32"), default="mp")
+    parser.add_argument("--micro-batch-size", type=int, default=4)
+    args = parser.parse_args(argv)
+
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    experiment = importlib.import_module(args.module)
+    if args.action == "list":
+        for index, config in enumerate(experiment.RUNS):
+            model = config.model_config.name if config.model_config else config.model_name
+            print(f"[{index}] {model}  lr={config.learning_rate:g}  "
+                  f"batch={config.batch_size}  sequences={config.num_train_sequences}  "
+                  f"model_seed={config.model_seed}  data_seed={config.data_seed}")
+        return
+
+    os.environ["WANDB_MODE"] = "online"
+    os.environ["WANDB_RUN_GROUP"] = args.experiment_id
+    if args.action == "analyze":
+        upload_analysis(experiment, args.module, args.experiment_id,
+                        fetch_runs(args.module, args.experiment_id))
+        return
+
+    from train import train
+
+    config = prepare_config(
+        experiment.RUNS[args.index], module_name=args.module,
+        experiment_id=args.experiment_id, index=args.index,
+        model_dir=args.model_dir, precision=args.precision,
+        micro_batch_size=args.micro_batch_size,
+    )
+    print(f"Run: {config.run_name}")
+    print(f"Effective batch: {config.batch_size}; "
+          f"microbatch: {config.batch_size // config.num_micro_batches}; "
+          f"accumulation: {config.num_micro_batches}; precision: {config.precision}")
+    print(f"Source snapshot: {os.environ.get('CS312_SOURCE_SNAPSHOT', Path.cwd())}")
+    train(config)
+    if config.save_model:
+        print(f"Final model: {Path(config.model_dir) / config.run_name}")
 
 
 if __name__ == "__main__":

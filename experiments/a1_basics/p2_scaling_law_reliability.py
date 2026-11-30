@@ -1,4 +1,3 @@
-from modal_train import launch_training_jobs
 from model_config import depth_model_config
 from train import TrainConfig
 
@@ -30,7 +29,36 @@ for depth in range(4, 10):
 # parts (b) and (c). The generated run name will encode the config changes.
 
 
+def analyze(runs):
+    from collections import defaultdict
+
+    import matplotlib.pyplot as plt
+
+    from experiments.a1_basics._analysis import final_value
+
+    series = defaultdict(list)
+    for run in runs:
+        config = run["config"]
+        recipe = (config["learning_rate"], config["lr_schedule"], config["dropout"])
+        depth = config["model_config"]["num_hidden_layers"]
+        loss = final_value(run)
+        if loss is not None:
+            series[recipe].append((depth, loss))
+
+    figure, axis = plt.subplots(figsize=(8, 5), layout="constrained")
+    for (lr, schedule, dropout), points in sorted(series.items()):
+        depths, losses = zip(*sorted(points))
+        axis.plot(depths, losses, "o-", label=f"LR={lr:g}, {schedule}, dropout={dropout:g}")
+    axis.set(xlabel="Model depth", ylabel="Final validation loss", title="Observed scaling runs")
+    axis.grid(alpha=0.25)
+    axis.legend(fontsize="small")
+    # This shows observations only. Add your compute-axis fit and preregistered predictions.
+    return {"p2/scaling_observations": figure}
+
+
 def main():
+    from modal_train import launch_training_jobs
+
     launch_training_jobs(RUNS)
 
 

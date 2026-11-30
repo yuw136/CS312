@@ -15,3 +15,6 @@ slurmjobs/
 .wandb.secret.env
 .venv/
 wandb/
+
+# Generated Drive upload bundle (rebuild with python -m colab.prepare_upload).
+colab_notebooks/CS312-code.zip
