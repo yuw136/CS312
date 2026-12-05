@@ -7,7 +7,7 @@ requires-python = ">=3.10,<3.13"
 dependencies = [
     "huggingface-hub",
     "matplotlib",
-    "modal>=1.5.3",
+    "modal>=1.6.3,<1.7",  # Builder 2026.10 support while keeping the local Python 3.10 setup.
     "numpy",
     "requests",
     "sentencepiece",

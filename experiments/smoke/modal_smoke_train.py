@@ -5,6 +5,7 @@ from train import TrainConfig
 TRAIN_CONFIG = TrainConfig(
     run_name_suffix="modal",
     force_run=True,
+    wandb_online=False,
 )
 
 

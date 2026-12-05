@@ -1,0 +1,218 @@
+[
+  {
+    "factor": "wd",
+    "label": "Weight decay",
+    "run_start": 0,
+    "run_end": 5,
+    "low": 0.1,
+    "high": 0.2,
+    "fixed": {
+      "lr": 0.003,
+      "bs": 64,
+      "wp": 0.01
+    },
+    "schedules": [
+      {
+        "schedule": "linear",
+        "low_run": 0,
+        "high_run": 3,
+        "low_train": 2.8881452083587646,
+        "high_train": 2.8790364265441895,
+        "low_val": 2.9305872917175293,
+        "high_val": 2.9229559898376465,
+        "mean_train": 2.883590817451477,
+        "mean_val": 2.926771640777588,
+        "delta_train": -0.009108781814575195,
+        "delta_val": -0.0076313018798828125
+      },
+      {
+        "schedule": "wsd0.2",
+        "low_run": 1,
+        "high_run": 4,
+        "low_train": 2.8953497409820557,
+        "high_train": 2.9095332622528076,
+        "low_val": 2.9417195320129395,
+        "high_val": 2.953310012817383,
+        "mean_train": 2.9024415016174316,
+        "mean_val": 2.947514772415161,
+        "delta_train": 0.014183521270751953,
+        "delta_val": 0.01159048080444336
+      },
+      {
+        "schedule": "cos",
+        "low_run": 2,
+        "high_run": 5,
+        "low_train": 2.9014153480529785,
+        "high_train": 2.884425640106201,
+        "low_val": 2.94057559967041,
+        "high_val": 2.929136037826538,
+        "mean_train": 2.89292049407959,
+        "mean_val": 2.934855818748474,
+        "delta_train": -0.016989707946777344,
+        "delta_val": -0.01143956184387207
+      }
+    ]
+  },
+  {
+    "factor": "wp",
+    "label": "Warmup rate",
+    "run_start": 6,
+    "run_end": 11,
+    "low": 0.01,
+    "high": 0.05,
+    "fixed": {
+      "lr": 0.003,
+      "bs": 64,
+      "wd": 0.1
+    },
+    "schedules": [
+      {
+        "schedule": "linear",
+        "low_run": 6,
+        "high_run": 9,
+        "low_train": 2.8925328254699707,
+        "high_train": 2.887265682220459,
+        "low_val": 2.9319167137145996,
+        "high_val": 2.9241435527801514,
+        "mean_train": 2.889899253845215,
+        "mean_val": 2.9280301332473755,
+        "delta_train": -0.005267143249511719,
+        "delta_val": -0.007773160934448242
+      },
+      {
+        "schedule": "wsd0.2",
+        "low_run": 7,
+        "high_run": 10,
+        "low_train": 2.897524833679199,
+        "high_train": 2.89204740524292,
+        "low_val": 2.9392940998077393,
+        "high_val": 2.9367189407348633,
+        "mean_train": 2.8947861194610596,
+        "mean_val": 2.9380065202713013,
+        "delta_train": -0.005477428436279297,
+        "delta_val": -0.0025751590728759766
+      },
+      {
+        "schedule": "cos",
+        "low_run": 8,
+        "high_run": 11,
+        "low_train": 2.8949670791625977,
+        "high_train": 2.8884027004241943,
+        "low_val": 2.9369404315948486,
+        "high_val": 2.9301321506500244,
+        "mean_train": 2.891684889793396,
+        "mean_val": 2.9335362911224365,
+        "delta_train": -0.00656437873840332,
+        "delta_val": -0.006808280944824219
+      }
+    ]
+  },
+  {
+    "factor": "lr",
+    "label": "Learning rate",
+    "run_start": 12,
+    "run_end": 17,
+    "low": 0.001,
+    "high": 0.009,
+    "fixed": {
+      "wd": 0.1,
+      "bs": 64,
+      "wp": 0.01
+    },
+    "schedules": [
+      {
+        "schedule": "linear",
+        "low_run": 12,
+        "high_run": 15,
+        "low_train": 2.9322707653045654,
+        "high_train": 2.9181551933288574,
+        "low_val": 2.9741950035095215,
+        "high_val": 2.961002826690674,
+        "mean_train": 2.9252129793167114,
+        "mean_val": 2.9675989151000977,
+        "delta_train": -0.014115571975708008,
+        "delta_val": -0.013192176818847656
+      },
+      {
+        "schedule": "wsd0.2",
+        "low_run": 13,
+        "high_run": 16,
+        "low_train": 2.906977415084839,
+        "high_train": 2.9489939212799072,
+        "low_val": 2.947256326675415,
+        "high_val": 2.9961624145507812,
+        "mean_train": 2.927985668182373,
+        "mean_val": 2.971709370613098,
+        "delta_train": 0.04201650619506836,
+        "delta_val": 0.04890608787536621
+      },
+      {
+        "schedule": "cos",
+        "low_run": 14,
+        "high_run": 17,
+        "low_train": 2.9405901432037354,
+        "high_train": 2.9135844707489014,
+        "low_val": 2.9803481101989746,
+        "high_val": 2.95816707611084,
+        "mean_train": 2.9270873069763184,
+        "mean_val": 2.9692575931549072,
+        "delta_train": -0.027005672454833984,
+        "delta_val": -0.022181034088134766
+      }
+    ]
+  },
+  {
+    "factor": "bs",
+    "label": "Batch size",
+    "run_start": 18,
+    "run_end": 23,
+    "low": 64,
+    "high": 128,
+    "fixed": {
+      "lr": 0.003,
+      "wd": 0.1,
+      "wp": 0.01
+    },
+    "schedules": [
+      {
+        "schedule": "linear",
+        "low_run": 18,
+        "high_run": 21,
+        "low_train": 2.887085199356079,
+        "high_train": 2.913686752319336,
+        "low_val": 2.9316766262054443,
+        "high_val": 2.95224666595459,
+        "mean_train": 2.9003859758377075,
+        "mean_val": 2.941961646080017,
+        "delta_train": 0.026601552963256836,
+        "delta_val": 0.020570039749145508
+      },
+      {
+        "schedule": "wsd0.2",
+        "low_run": 19,
+        "high_run": 22,
+        "low_train": 2.8921306133270264,
+        "high_train": 2.9084513187408447,
+        "low_val": 2.939525604248047,
+        "high_val": 2.9500694274902344,
+        "mean_train": 2.9002909660339355,
+        "mean_val": 2.9447975158691406,
+        "delta_train": 0.01632070541381836,
+        "delta_val": 0.0105438232421875
+      },
+      {
+        "schedule": "cos",
+        "low_run": 20,
+        "high_run": 23,
+        "low_train": 2.8946237564086914,
+        "high_train": 2.917389392852783,
+        "low_val": 2.9379477500915527,
+        "high_val": 2.961390256881714,
+        "mean_train": 2.9060065746307373,
+        "mean_val": 2.9496690034866333,
+        "delta_train": 0.022765636444091797,
+        "delta_val": 0.023442506790161133
+      }
+    ]
+  }
+]

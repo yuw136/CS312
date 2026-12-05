@@ -1,0 +1,21 @@
+{
+  "source_url": "https://forge.coreweave.com/wandb/wphuirtp-uc-san-diego/cs312/groups/p1a_12_run_grid_lr_wp_bs/table",
+  "retrieved_date": "2026-12-01",
+  "metric_definition": "Final logged W&B summary values. All runs finished, progress=1, optimizer_step+1=end_step=total_steps. train_loss is the last training batch loss; val_loss is the final validation evaluation.",
+  "common_config": {"model_name": "d8", "optimizer_name": "adamw", "lr_schedule": "linear", "weight_decay": 0.1, "num_epochs": 1, "model_seed": 42, "data_seed": 42, "num_train_sequences": 600000, "train_tokens": 614400000, "num_micro_batches": 1},
+  "config_notes": ["r5 display name says lr0.003, but recorded learning_rate and optim_lr are both 0.001.", "r7 display name says wp0.01, but recorded warmup_percent is 0.05 and warmup_steps_applied is 234."],
+  "runs": [
+    {"run": "r0", "run_id": "trg2ksch", "learning_rate": 0.003, "batch_size": 64, "warmup_percent": 0.01, "warmup_steps": 93, "total_steps": 9375, "train_loss": 2.8884940147399902, "val_loss": 2.931753158569336},
+    {"run": "r1", "run_id": "eghdydhk", "learning_rate": 0.003, "batch_size": 64, "warmup_percent": 0.05, "warmup_steps": 468, "total_steps": 9375, "train_loss": 2.883188247680664, "val_loss": 2.9246437549591064},
+    {"run": "r2", "run_id": "foqg9b1x", "learning_rate": 0.003, "batch_size": 128, "warmup_percent": 0.01, "warmup_steps": 46, "total_steps": 4688, "train_loss": 2.9144623279571533, "val_loss": 2.954124689102173},
+    {"run": "r3", "run_id": "q6z4weei", "learning_rate": 0.003, "batch_size": 128, "warmup_percent": 0.05, "warmup_steps": 234, "total_steps": 4688, "train_loss": 2.902123212814331, "val_loss": 2.944450616836548},
+    {"run": "r4", "run_id": "bllr81ph", "learning_rate": 0.001, "batch_size": 64, "warmup_percent": 0.01, "warmup_steps": 93, "total_steps": 9375, "train_loss": 2.936091899871826, "val_loss": 2.9735360145568848},
+    {"run": "r5", "run_id": "4j1xy53z", "learning_rate": 0.001, "batch_size": 64, "warmup_percent": 0.05, "warmup_steps": 468, "total_steps": 9375, "train_loss": 2.9321975708007812, "val_loss": 2.973381757736206},
+    {"run": "r6", "run_id": "7adwr75i", "learning_rate": 0.001, "batch_size": 128, "warmup_percent": 0.01, "warmup_steps": 46, "total_steps": 4688, "train_loss": 2.9836013317108154, "val_loss": 3.024221181869507},
+    {"run": "r7", "run_id": "c2f060qo", "learning_rate": 0.001, "batch_size": 128, "warmup_percent": 0.05, "warmup_steps": 234, "total_steps": 4688, "train_loss": 2.982041358947754, "val_loss": 3.0225143432617188},
+    {"run": "r8", "run_id": "bnmjgpu1", "learning_rate": 0.03, "batch_size": 64, "warmup_percent": 0.01, "warmup_steps": 93, "total_steps": 9375, "train_loss": 2.9639086723327637, "val_loss": 3.003770351409912},
+    {"run": "r9", "run_id": "9kpz5o2z", "learning_rate": 0.03, "batch_size": 64, "warmup_percent": 0.05, "warmup_steps": 468, "total_steps": 9375, "train_loss": 2.9471969604492188, "val_loss": 2.994513988494873},
+    {"run": "r10", "run_id": "na9u8pv9", "learning_rate": 0.03, "batch_size": 128, "warmup_percent": 0.01, "warmup_steps": 46, "total_steps": 4688, "train_loss": 3.002715587615967, "val_loss": 3.0423145294189453},
+    {"run": "r11", "run_id": "5k0taj24", "learning_rate": 0.03, "batch_size": 128, "warmup_percent": 0.05, "warmup_steps": 234, "total_steps": 4688, "train_loss": 2.9494190216064453, "val_loss": 2.992919683456421}
+  ]
+}

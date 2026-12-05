@@ -1,0 +1,367 @@
+{
+  "run_count": 15,
+  "updates_per_run": 9375,
+  "all_controls_and_preperturbation_losses_exact": true,
+  "checks": [
+    {
+      "role": "baseline",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [],
+      "preperturb_max_abs_delta": null,
+      "control_max_abs_train_delta": 0.0,
+      "control_max_abs_val_delta": 0.0
+    },
+    {
+      "role": "repeat",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [],
+      "preperturb_max_abs_delta": null,
+      "control_max_abs_train_delta": 0.0,
+      "control_max_abs_val_delta": 0.0
+    },
+    {
+      "role": "n1-t0",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        0
+      ],
+      "preperturb_max_abs_delta": null,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n4-t0",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        0
+      ],
+      "preperturb_max_abs_delta": null,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n16-t0",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        0
+      ],
+      "preperturb_max_abs_delta": null,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n1-t1000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        1000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n4-t1000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        1000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n16-t1000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        1000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n1-t4000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        4000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n4-t4000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        4000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n16-t4000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        4000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n1-t8000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        8000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n4-t8000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        8000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n16-t8000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        8000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    },
+    {
+      "role": "n64-t4000",
+      "train_observations": 9375,
+      "val_observations": 100,
+      "perturbation_events": [
+        4000
+      ],
+      "preperturb_max_abs_delta": 0.0,
+      "control_max_abs_train_delta": null,
+      "control_max_abs_val_delta": null
+    }
+  ],
+  "part_a_final_train_min": 2.8857831954956055,
+  "part_a_final_train_max": 2.8910398483276367,
+  "part_a_final_train_range": 0.00525665283203125,
+  "interpretation": {
+    "delta": "perturbed loss minus baseline loss at matching optimizer_step",
+    "train_timing": "forward loss before that step's optimizer update",
+    "val_timing": "fixed validation set after that step's optimizer update",
+    "logged_learning_rate": "logged after scheduler.step(); the rate for the next update",
+    "excluded": "training loss at the injection step T, where inputs differ",
+    "elapsed": "optimizer_step minus T; first comparable training batch is elapsed=1",
+    "window_summary": "mean(abs(delta)); window length is observed batches, not independent replicates",
+    "terminal": "final recorded minibatch loss, not a full-training-set evaluation of final weights",
+    "inference": "descriptive fixed-seed paired effects; no p-values or confidence intervals",
+    "timing_confounders": "different T also changes learning rate, model state and perturbed sample"
+  },
+  "sources": [
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-a1-p4-v1-baseline\\training_metrics_config.json",
+      "sha256": "47f32fecbd2c71ee19eb7242c0e5f944b7f78fb2b76ba8cccdf823e8a00a8c5c"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-a1-p4-v1-baseline\\history.jsonl",
+      "sha256": "4051125796c1ebdddf9e5fdc5527ef8d26cd8422fc252ef6eba2dedd47bd0d97"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-a1-p4-v1-baseline\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-a1-p4-v1-repeat\\training_metrics_config.json",
+      "sha256": "519d28a8177cc61314d935eccadfb5713092c187fb9b4202fb00c57e06cdbaef"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-a1-p4-v1-repeat\\history.jsonl",
+      "sha256": "4051125796c1ebdddf9e5fdc5527ef8d26cd8422fc252ef6eba2dedd47bd0d97"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-a1-p4-v1-repeat\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at0-pos100-a1-p4-v1-n16-t0\\training_metrics_config.json",
+      "sha256": "2f1b7335c05d3bf4a44f82e8c14afab70c9b264f8b41c143e159da5c6f01edce"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at0-pos100-a1-p4-v1-n16-t0\\history.jsonl",
+      "sha256": "b06f21742801406f0a9ac741f6fc1ce93be7c06d85f00b3e1a719188052ad8eb"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at0-pos100-a1-p4-v1-n16-t0\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at1000-pos100-a1-p4-v1-n16-t1000\\training_metrics_config.json",
+      "sha256": "3ba246ab9621ab4c0f77bae94a619cd611574b39e3ee34f9dab0fb0706b069e8"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at1000-pos100-a1-p4-v1-n16-t1000\\history.jsonl",
+      "sha256": "3d5ce8fb04b65da6d9284f751054c6817f301b6416e139d5ec6ca3654d7ce6fd"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at1000-pos100-a1-p4-v1-n16-t1000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at4000-pos100-a1-p4-v1-n16-t4000\\training_metrics_config.json",
+      "sha256": "46b22bdec270249adc820ff7a60d3aa2a39a14b556707db20ee7cfb10aab9cc8"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at4000-pos100-a1-p4-v1-n16-t4000\\history.jsonl",
+      "sha256": "7bf0d7ea084c97a7c35f4e6dfa48553caacad0c7f11bba5ff20c22b31bf826e2"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at4000-pos100-a1-p4-v1-n16-t4000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at8000-pos100-a1-p4-v1-n16-t8000\\training_metrics_config.json",
+      "sha256": "f831c29514eb920426016c228d2991b4257308a3826b90498a910c11625fee58"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at8000-pos100-a1-p4-v1-n16-t8000\\history.jsonl",
+      "sha256": "8b052c4bf3e49cb4b91b3152482fcec5d581f13ac69a7a823184564b5ae70ec0"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb16tok-at8000-pos100-a1-p4-v1-n16-t8000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at0-pos100-a1-p4-v1-n1-t0\\training_metrics_config.json",
+      "sha256": "b08eaec2aa3405474f124673b821ee5af9695ec6eb5a7b06edad501e05235159"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at0-pos100-a1-p4-v1-n1-t0\\history.jsonl",
+      "sha256": "dfa7428e9cf080b0c1ce4c9c5c645bfb5688f7047bec59d2a44f93167c1c1357"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at0-pos100-a1-p4-v1-n1-t0\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at1000-pos100-a1-p4-v1-n1-t1000\\training_metrics_config.json",
+      "sha256": "d29814b89c8986e92caa7c7d61e34e0912ceeade6366d2c9cc8eb91ebffe08ed"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at1000-pos100-a1-p4-v1-n1-t1000\\history.jsonl",
+      "sha256": "9f9cf575a9ff4e4672957c563247b96932ca6c3c1142fb353b6e9efbb070f92e"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at1000-pos100-a1-p4-v1-n1-t1000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at4000-pos100-a1-p4-v1-n1-t4000\\training_metrics_config.json",
+      "sha256": "d3c333d665302566140ec309e9e05ccc2d03ef5c5ae7b234c4d4bda704f5122e"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at4000-pos100-a1-p4-v1-n1-t4000\\history.jsonl",
+      "sha256": "7ef98b8ae86d65e4cf59a287479ff2cce61a5b6c8c042a28975228f98ddbc619"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at4000-pos100-a1-p4-v1-n1-t4000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at8000-pos100-a1-p4-v1-n1-t8000\\training_metrics_config.json",
+      "sha256": "965ba36bbf07d557a55a0951d6841aa9fc26c895e604dee650e7ee57a5edc502"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at8000-pos100-a1-p4-v1-n1-t8000\\history.jsonl",
+      "sha256": "993ca5d09071062bfcdeac1f42b7f95da121a89c604136d81e309814df3106cd"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb1tok-at8000-pos100-a1-p4-v1-n1-t8000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at0-pos100-a1-p4-v1-n4-t0\\training_metrics_config.json",
+      "sha256": "97a2a7dc03f918e12d40efff74968d419fe43b44084008fbd239a75475717178"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at0-pos100-a1-p4-v1-n4-t0\\history.jsonl",
+      "sha256": "cd7ec33eae8cd2cf4559cd0f6c533d76561691df2f30ab89c3aaaa9a1b6e8828"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at0-pos100-a1-p4-v1-n4-t0\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at1000-pos100-a1-p4-v1-n4-t1000\\training_metrics_config.json",
+      "sha256": "68f50f0829ad4b66c4d625a48cce16d69b36a8115204b3410da3e34d96e2d363"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at1000-pos100-a1-p4-v1-n4-t1000\\history.jsonl",
+      "sha256": "06c6fb70c1ccc48e1b4e2f2abc918e610e2ac4bf05c92b1475bed8db81d2d700"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at1000-pos100-a1-p4-v1-n4-t1000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at4000-pos100-a1-p4-v1-n4-t4000\\training_metrics_config.json",
+      "sha256": "0853e2d1be2c6f24eb916250795af18868540f404bcc3a8eeac9314cdb7d0e3c"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at4000-pos100-a1-p4-v1-n4-t4000\\history.jsonl",
+      "sha256": "7e1a74030fdbd1a29d931d45a0af36c2039d4ff5de9699faba4ff16140dad83a"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at4000-pos100-a1-p4-v1-n4-t4000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at8000-pos100-a1-p4-v1-n4-t8000\\training_metrics_config.json",
+      "sha256": "af25650893c07998279ec81d051ff890137d3ee1788c01febe1d4db072497997"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at8000-pos100-a1-p4-v1-n4-t8000\\history.jsonl",
+      "sha256": "cab2fa226063c562b053819f4f9183a6dbfe77242c0c063502e26a401f221cae"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb4tok-at8000-pos100-a1-p4-v1-n4-t8000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb64tok-at4000-pos100-a1-p4-v1-n64-t4000\\training_metrics_config.json",
+      "sha256": "dcadf5a03157d67e3109034b6dd20f51972683d6f7870e0c9a3326058bd25bfd"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb64tok-at4000-pos100-a1-p4-v1-n64-t4000\\history.jsonl",
+      "sha256": "e7d48b3768cda0615e957a5bfd572c756ae8f06a207f6156b50d7405b31c9df9"
+    },
+    {
+      "path": "D:\\codingProjects\\CS312\\outputs\\p4_metrics\\model-d8-lr0.003-tok614M-deterministic-perturb64tok-at4000-pos100-a1-p4-v1-n64-t4000\\training_metrics_summary.json",
+      "sha256": "116b2228083c115ae2347389ca19e3f1f3c0d14729bd1bae8f49ea610e53ecbc"
+    }
+  ],
+  "python_version": "3.10.22",
+  "matplotlib_version": "3.10.9"
+}

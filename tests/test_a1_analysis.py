@@ -55,7 +55,7 @@ class AnalysisDataTests(unittest.TestCase):
             "p1_hyperparameters": 1,
             "p2_scaling_law_reliability": 24,
             "p3_measuring_variation": 2,
-            "p4_amplification": 2,
+            "p4_amplification": 15,
             "p5_loss_curve_augury": 1,
             "p6_activation_gradient_norms": 1,
             "pilot": 1,

@@ -1,0 +1,100 @@
+{
+  "learning_rate": [
+    {
+      "learning_rate": 0.001,
+      "n_runs": 4,
+      "run_ids": [
+        "bllr81ph",
+        "4j1xy53z",
+        "7adwr75i",
+        "c2f060qo"
+      ],
+      "mean_final_train_loss": 2.958483040332794,
+      "mean_final_validation_loss": 2.998413324356079
+    },
+    {
+      "learning_rate": 0.003,
+      "n_runs": 4,
+      "run_ids": [
+        "trg2ksch",
+        "eghdydhk",
+        "foqg9b1x",
+        "q6z4weei"
+      ],
+      "mean_final_train_loss": 2.8970669507980347,
+      "mean_final_validation_loss": 2.9387430548667908
+    },
+    {
+      "learning_rate": 0.03,
+      "n_runs": 4,
+      "run_ids": [
+        "bnmjgpu1",
+        "9kpz5o2z",
+        "na9u8pv9",
+        "5k0taj24"
+      ],
+      "mean_final_train_loss": 2.9658100605010986,
+      "mean_final_validation_loss": 3.008379638195038
+    }
+  ],
+  "warmup_percent": [
+    {
+      "warmup_percent": 0.01,
+      "n_runs": 6,
+      "run_ids": [
+        "trg2ksch",
+        "foqg9b1x",
+        "bllr81ph",
+        "7adwr75i",
+        "bnmjgpu1",
+        "na9u8pv9"
+      ],
+      "mean_final_train_loss": 2.9482123057047525,
+      "mean_final_validation_loss": 2.9882866541544595
+    },
+    {
+      "warmup_percent": 0.05,
+      "n_runs": 6,
+      "run_ids": [
+        "eghdydhk",
+        "q6z4weei",
+        "4j1xy53z",
+        "c2f060qo",
+        "9kpz5o2z",
+        "5k0taj24"
+      ],
+      "mean_final_train_loss": 2.932694395383199,
+      "mean_final_validation_loss": 2.9754040241241455
+    }
+  ],
+  "batch_size": [
+    {
+      "batch_size": 64,
+      "n_runs": 6,
+      "run_ids": [
+        "trg2ksch",
+        "eghdydhk",
+        "bllr81ph",
+        "4j1xy53z",
+        "bnmjgpu1",
+        "9kpz5o2z"
+      ],
+      "mean_final_train_loss": 2.9251795609792075,
+      "mean_final_validation_loss": 2.9669331709543862
+    },
+    {
+      "batch_size": 128,
+      "n_runs": 6,
+      "run_ids": [
+        "foqg9b1x",
+        "q6z4weei",
+        "7adwr75i",
+        "c2f060qo",
+        "na9u8pv9",
+        "5k0taj24"
+      ],
+      "mean_final_train_loss": 2.955727140108744,
+      "mean_final_validation_loss": 2.9967575073242188
+    }
+  ]
+}

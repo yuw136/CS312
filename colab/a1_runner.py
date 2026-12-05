@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+import signal
 from dataclasses import replace
 from datetime import datetime, timezone
 from math import gcd
@@ -15,17 +16,78 @@ def experiment_tags(module_name: str, experiment_id: str, kind: str) -> tuple[st
     return ("a1", "colab", f"module:{module_name}", f"experiment:{experiment_id}", kind)
 
 
+def resolve_micro_batch_size(batch_size, micro_batch_size):
+    if micro_batch_size < 0:
+        raise ValueError("micro-batch-size must be nonnegative (0 uses the full batch)")
+    # gcd(batch, 0) uses the full batch; positive requests keep it divisible.
+    return gcd(batch_size, micro_batch_size)
+
+
+def hyperparameter_label(config):
+    warmup = f"wp{config.warmup_percent:g}"
+    if config.warmup_steps is not None:
+        warmup += f"-ws{config.warmup_steps}"
+    return (f"lr{config.learning_rate:g}wd{config.weight_decay:g}"
+            f"-bs{config.batch_size}-{warmup}-sched{config.lr_schedule}")
+
+
+def selected_indices(selection, count, fallback=0):
+    """Validate the entire queue before starting any training."""
+    selection = selection.strip().lower()
+    if not selection:
+        indices = [fallback]
+    elif selection == "all":
+        indices = list(range(count))
+    else:
+        indices = []
+        for part in selection.split(","):
+            bounds = [value.strip() for value in part.split("-")]
+            if len(bounds) not in (1, 2) or not all(value.isdecimal() for value in bounds):
+                raise ValueError("Use indices such as '0,2,5', '1-11', or 'all'.")
+            start, end = int(bounds[0]), int(bounds[-1])
+            if not 0 <= start <= end < count:
+                raise ValueError(f"Selection {part!r} is outside RUNS[0:{count}] or reversed.")
+            indices.extend(range(start, end + 1))
+    if not indices or any(index < 0 or index >= count for index in indices):
+        raise ValueError(f"Select at least one valid index from RUNS[0:{count}].")
+    if len(set(indices)) != len(indices):
+        raise ValueError("Duplicate indices would repeat training; remove overlapping selections.")
+    return indices
+
+
+def run_queue(args, indices):
+    """Run each configuration in a fresh process from this same source snapshot."""
+    from colab.workspace import run_module
+
+    def stop_queue(signum, frame):
+        raise KeyboardInterrupt
+
+    # The notebook terminates this coordinator when its cell is stopped.
+    # Convert termination to an interrupt so run_module also stops its worker.
+    previous = {sig: signal.signal(sig, stop_queue) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        for position, index in enumerate(indices, 1):
+            print(f"Queue {position}/{len(indices)}: RUN_INDEX={index}", flush=True)
+            run_module(
+                Path.cwd(), "colab.a1_runner", "train",
+                "--module", args.module, "--experiment-id", args.experiment_id,
+                "--index", index, "--model-dir", args.model_dir,
+                "--precision", args.precision, "--micro-batch-size", args.micro_batch_size,
+            )
+        print(f"Queue complete: {len(indices)} runs.", flush=True)
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+
+
 def prepare_config(config, *, module_name, experiment_id, index, model_dir,
                    precision, micro_batch_size):
     """Keep the script's experiment and hooks; adapt only its execution settings."""
-    if micro_batch_size < 1:
-        raise ValueError("micro-batch-size must be positive")
+    micro_batch = resolve_micro_batch_size(config.batch_size, micro_batch_size)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    run_name = f"{experiment_id}-r{index}-{stamp}-{uuid4().hex[:8]}"
+    run_name = f"{experiment_id}-r{index}-{hyperparameter_label(config)}-{stamp}-{uuid4().hex[:8]}"
     tags = tuple(dict.fromkeys((*config.wandb_tags,
                                *experiment_tags(module_name, experiment_id, "train"))))
-    # A divisor keeps the effective batch unchanged, including small batch sweeps.
-    micro_batch = gcd(config.batch_size, micro_batch_size)
     return replace(
         config,
         run_name=run_name,
@@ -116,19 +178,28 @@ def main(argv=None) -> None:
     parser.add_argument("--module", required=True)
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--index", type=int, default=0)
+    parser.add_argument("--indices", default="",
+                        help="Sequential queue, e.g. '0,2,5', '1-11', or 'all'; empty uses --index")
     parser.add_argument("--model-dir", type=Path, default=Path("models"))
     parser.add_argument("--precision", choices=("mp", "bf16", "fp32"), default="mp")
-    parser.add_argument("--micro-batch-size", type=int, default=4)
+    parser.add_argument("--micro-batch-size", type=int, default=0,
+                        help="0 uses the selected run's batch_size; positive values cap the microbatch")
     args = parser.parse_args(argv)
 
     os.environ.setdefault("MPLBACKEND", "Agg")
     experiment = importlib.import_module(args.module)
     if args.action == "list":
+        indices = selected_indices(args.indices, len(experiment.RUNS), args.index)
+        print(f"Selected queue ({len(indices)} runs): {indices}")
         for index, config in enumerate(experiment.RUNS):
             model = config.model_config.name if config.model_config else config.model_name
+            micro_batch = resolve_micro_batch_size(config.batch_size, args.micro_batch_size)
             print(f"[{index}] {model}  lr={config.learning_rate:g}  "
-                  f"batch={config.batch_size}  sequences={config.num_train_sequences}  "
-                  f"model_seed={config.model_seed}  data_seed={config.data_seed}")
+                  f"batch={config.batch_size}  microbatch={micro_batch}  "
+                  f"accumulation={config.batch_size // micro_batch}  "
+                  f"sequences={config.num_train_sequences}  "
+                  f"model_seed={config.model_seed}  data_seed={config.data_seed}  "
+                  f"label={hyperparameter_label(config)}")
         return
 
     os.environ["WANDB_MODE"] = "online"
@@ -136,6 +207,11 @@ def main(argv=None) -> None:
     if args.action == "analyze":
         upload_analysis(experiment, args.module, args.experiment_id,
                         fetch_runs(args.module, args.experiment_id))
+        return
+
+    indices = selected_indices(args.indices, len(experiment.RUNS), args.index)
+    if args.indices.strip():
+        run_queue(args, indices)
         return
 
     from train import train

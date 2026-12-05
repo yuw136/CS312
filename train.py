@@ -40,6 +40,7 @@ from model_io import load_model, load_model_config, resolve_model_builder
 from modeling import AutoregressiveLM, initialize_model
 from optimizers import build_optimizer
 from module_rms_logging import log_module_rms
+from training_metrics import TrainingMetrics
 from utils import (
     MODEL_DIR,
     WANDB_ENTITY,
@@ -79,8 +80,15 @@ class TrainConfig:
     tie_word_embeddings: bool = False
     deterministic: bool = False
     perturb_one_token: bool = False
+    # One-time input perturbation before optimizer update perturb_step + 1.
+    # The legacy perturb_one_token switch above keeps its original semantics.
+    perturb_num_tokens: int = 0
+    perturb_step: int = 0
+    perturb_token_start: int = 100
     wandb_tags: tuple[str, ...] = field(default_factory=tuple)
     wandb_online: bool = True
+    # Persist per-step losses even when online W&B logging is disabled.
+    save_training_metrics: bool = False
     force_run: bool = False
     data_seed: int | None = DEFAULT_DATA_SEED
     model_seed: int | None = 42
@@ -192,6 +200,11 @@ def training_run_name(config):
         run_name += "-deterministic"
     if config.perturb_one_token != TrainConfig.perturb_one_token:
         run_name += "-perturb1tok"
+    if config.perturb_num_tokens:
+        run_name += (
+            f"-perturb{config.perturb_num_tokens}tok"
+            f"-at{config.perturb_step}-pos{config.perturb_token_start}"
+        )
     if config.data_seed != TrainConfig.data_seed:
         if config.data_seed is None:
             run_name += "-dsnone"
@@ -338,6 +351,68 @@ def evaluate(model, val_batches, config, device):
 
 def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def validate_token_perturbation(config, *, seq_len=None, end_step=None, vocab_size=None):
+    """Validate a one-time event, using actual runtime dimensions when available."""
+    for name in ("perturb_num_tokens", "perturb_step", "perturb_token_start"):
+        value = getattr(config, name)
+        if not _is_int(value) or value < 0:
+            raise ValueError(f"{name} must be a nonnegative integer, got {value!r}.")
+    if not config.perturb_num_tokens:
+        return
+    if config.perturb_one_token:
+        raise ValueError("Use perturb_num_tokens or perturb_one_token, not both.")
+    if seq_len is None:
+        seq_len = config.train_dataset.context_length
+    if config.perturb_token_start + config.perturb_num_tokens > seq_len:
+        raise ValueError(
+            "Token perturbation exceeds the sequence length: "
+            f"start={config.perturb_token_start}, count={config.perturb_num_tokens}, "
+            f"sequence length={seq_len}."
+        )
+    if vocab_size is None and config.init_checkpoint_path is None:
+        vocab_size = resolve_model_config(
+            model_name=config.model_name, model_config=config.model_config,
+        ).vocab_size
+    if vocab_size is not None and vocab_size < 19:
+        raise ValueError("Token perturbation uses IDs 17 and 18 and needs vocab_size >= 19.")
+    if end_step is None:
+        micro_batch_size = config.batch_size // config.num_micro_batches
+        num_batches = (
+            config.num_train_sequences + micro_batch_size - 1
+        ) // micro_batch_size
+        end_step = int(config.num_epochs * (num_batches // config.num_micro_batches))
+        if config.stop_at_step is not None:
+            end_step = min(end_step, config.stop_at_step)
+    if config.perturb_step >= end_step:
+        raise ValueError(
+            f"perturb_step={config.perturb_step} must be below end_step={end_step}."
+        )
+    if config.fork_from_step is not None and config.perturb_step < config.fork_from_step:
+        raise ValueError("perturb_step cannot precede fork_from_step.")
+
+
+def perturb_training_batch(input_ids, config, *, step, micro_batch):
+    """Change exactly N tokens once, without changing source data or consuming RNG.
+
+    T is a zero-based optimizer step. Only row 0 of micro-batch 0 at T is
+    changed; repeated epochs and checkpoint resumes do not replay the event.
+    """
+    if (
+        not config.perturb_num_tokens
+        or step != config.perturb_step
+        or micro_batch != 0
+    ):
+        return input_ids
+    start = config.perturb_token_start
+    stop = start + config.perturb_num_tokens
+    if input_ids.ndim != 2 or input_ids.shape[0] == 0 or stop > input_ids.shape[1]:
+        raise ValueError("Token perturbation requires a nonempty batch with sufficient sequence length.")
+    perturbed = input_ids.clone()
+    selected = perturbed[0, start:stop]
+    selected.copy_(torch.where(selected == 17, 18, 17))
+    return perturbed
 
 
 def validate_a3_fields(config):
@@ -490,6 +565,8 @@ def checked_train_config(config):
         raise TypeError(
             f"deterministic must be bool, got {type(config.deterministic).__name__}."
         )
+    if not isinstance(config.save_training_metrics, bool):
+        raise TypeError("save_training_metrics must be bool.")
     if not isinstance(config.perturb_one_token, bool):
         raise TypeError(
             "perturb_one_token must be bool, got "
@@ -541,6 +618,7 @@ def checked_train_config(config):
             f"val_dataset must be a TokenDatasetConfig, got "
             f"{type(config.val_dataset).__name__}."
         )
+    validate_token_perturbation(config)
     return config
 
 
@@ -665,6 +743,9 @@ def train(config):
         end_step = min(total_steps, config.stop_at_step)
     if config.fork_from_step is not None and config.fork_from_step >= end_step:
         raise ValueError(f"fork_from_step must be below the final step {end_step}.")
+    validate_token_perturbation(
+        config, seq_len=seq_len, end_step=end_step, vocab_size=base_model.config.vocab_size,
+    )
     if config.warmup_steps is not None:
         warmup_steps = config.warmup_steps
     else:
@@ -791,6 +872,10 @@ def train(config):
     interrupted = False
     training_loop_start_time = time.perf_counter()
     first_step_seconds = None
+    training_metrics = TrainingMetrics(
+        model_save_path, run_config, start_step=start_step,
+        enabled=config.save_training_metrics,
+    )
     try:
         with checkpointer.capture_interrupts() as interrupt_state:
             for step in range(start_step, end_step):
@@ -801,6 +886,9 @@ def train(config):
                         train_batches
                     )
                     input_ids = train_batches[batch_idx].to(device)
+                    input_ids = perturb_training_batch(
+                        input_ids, config, step=step, micro_batch=micro_batch,
+                    )
                     if torch_compile_enabled and hasattr(
                         torch.compiler,
                         "cudagraph_mark_step_begin",
@@ -847,8 +935,18 @@ def train(config):
 
                 is_eval_step = (step + 1) % eval_steps == 0 or step == end_step - 1
                 current_loss = None
-                if config.wandb_online or is_eval_step:
+                if config.wandb_online or config.save_training_metrics or is_eval_step:
                     current_loss = current_loss_tensor.item()
+
+                if config.save_training_metrics:
+                    training_metrics.log({
+                        "optimizer_step": step,
+                        "train_loss": current_loss,
+                        "learning_rate": scheduler.get_last_lr()[0],
+                        "perturbation_applied": bool(
+                            config.perturb_num_tokens and step == config.perturb_step
+                        ),
+                    })
 
                 if config.wandb_online:
                     train_logger_stats.update(
@@ -927,6 +1025,7 @@ def train(config):
                         )
                     )
                     print(print_str)
+                    training_metrics.log({"optimizer_step": step, **stats})
                     if config.wandb_online:
                         wandb.log({"optimizer_step": step, **stats})
 
@@ -952,6 +1051,9 @@ def train(config):
                     )
                     break
     finally:
+        training_metrics.finish(
+            completed_training=False, last_completed_step=last_completed_step,
+        )
         metric_loggers.close()
         checkpointer.close()
 
@@ -960,6 +1062,10 @@ def train(config):
         completed_training=completed_training,
         last_completed_step=last_completed_step,
         total_steps=end_step,
+    )
+    training_metrics.finish(
+        completed_training=completed_training and not interrupted,
+        last_completed_step=last_completed_step,
     )
 
     train_end_time = time.perf_counter()

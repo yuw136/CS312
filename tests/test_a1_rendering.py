@@ -54,7 +54,13 @@ class RenderingTests(unittest.TestCase):
 
                 outputs = {}
                 directory = ROOT / "experiments" / "a1_basics"
-                for path in [directory / "pilot.py", *sorted(directory.glob("p[1-6]_*.py"))]:
+                experiment_files = (
+                    "pilot.py", "p1_hyperparameters.py", "p2_scaling_law_reliability.py",
+                    "p3_measuring_variation.py", "p4_amplification.py",
+                    "p5_loss_curve_augury.py", "p6_activation_gradient_norms.py",
+                )
+                for filename in experiment_files:
+                    path = directory / filename
                     spec = importlib.util.spec_from_file_location("render_" + path.stem, path)
                     experiment = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(experiment)

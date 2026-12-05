@@ -4,12 +4,13 @@ from dataclasses import dataclass, field
 from io import StringIO
 import os
 from pathlib import Path
+import subprocess
 import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from colab.a1_runner import fetch_runs, main, merge_history, prepare_config, upload_analysis
+from colab.a1_runner import fetch_runs, main, merge_history, prepare_config, selected_indices, upload_analysis
 
 
 @dataclass(frozen=True)
@@ -17,6 +18,10 @@ class Config:
     model_name: str = "d8"
     model_config: object = None
     learning_rate: float = 0.009
+    weight_decay: float = 0.1
+    warmup_percent: float = 0.01
+    warmup_steps: int | None = None
+    lr_schedule: str = "linear"
     batch_size: int = 64
     num_train_sequences: int = 600_000
     model_seed: int = 7
@@ -146,6 +151,68 @@ class RunnerTests(unittest.TestCase):
             main(["list", "--module", "p1", "--experiment-id", "lr-v1"])
         self.assertIn("[0] d8", output.getvalue())
         self.assertIn("sequences=600000", output.getvalue())
+        self.assertIn("Selected queue (1 runs): [0]", output.getvalue())
+        self.assertIn("batch=64  microbatch=64  accumulation=1", output.getvalue())
+
+    def test_queue_selection_supports_ranges_all_and_single_fallback(self):
+        self.assertEqual(selected_indices("1-11", 12), list(range(1, 12)))
+        self.assertEqual(selected_indices(" all ", 12), list(range(12)))
+        self.assertEqual(selected_indices("5, 1-2", 12), [5, 1, 2])
+        self.assertEqual(selected_indices("", 12, fallback=3), [3])
+
+    def test_invalid_queue_is_rejected_before_any_worker_starts(self):
+        experiment = SimpleNamespace(RUNS=[Config()] * 3)
+        for selection in ("0,3", "1-0", "-1", "1,", "1,1", "0-2,2", "bad"):
+            with self.subTest(selection=selection), \
+                 patch("colab.workspace.run_module") as worker, \
+                 patch("colab.a1_runner.importlib.import_module", return_value=experiment):
+                with self.assertRaises(ValueError):
+                    main(["train", "--module", "p1", "--experiment-id", "lr-v1",
+                          "--indices", selection])
+                worker.assert_not_called()
+
+    def test_queue_launches_separate_workers_in_order_from_same_snapshot(self):
+        experiment = SimpleNamespace(RUNS=[Config()] * 3)
+        with patch("colab.workspace.run_module") as worker, \
+             patch("colab.a1_runner.importlib.import_module", return_value=experiment), \
+             redirect_stdout(StringIO()) as output:
+            main(["train", "--module", "p1", "--experiment-id", "lr-v1",
+                  "--indices", "2,0-1", "--micro-batch-size", "0",
+                  "--model-dir", "drive/models", "--precision", "fp32"])
+        self.assertEqual(worker.call_count, 3)
+        for call, index in zip(worker.call_args_list, (2, 0, 1)):
+            args = call.args
+            self.assertEqual(args[:3], (Path.cwd(), "colab.a1_runner", "train"))
+            self.assertNotIn("--indices", args)  # Workers cannot recursively queue jobs.
+            for key, value in (("--index", index), ("--experiment-id", "lr-v1"),
+                               ("--micro-batch-size", 0), ("--precision", "fp32"),
+                               ("--model-dir", Path("drive/models"))):
+                self.assertEqual(args[args.index(key) + 1], value)
+        self.assertIn("Queue complete: 3 runs.", output.getvalue())
+
+    def test_failed_or_stopped_worker_prevents_later_runs(self):
+        experiment = SimpleNamespace(RUNS=[Config()] * 3)
+        for error in (subprocess.CalledProcessError(1, "worker"), KeyboardInterrupt()):
+            with self.subTest(error=type(error).__name__), \
+                 patch("colab.workspace.run_module", side_effect=error) as worker, \
+                 patch("colab.a1_runner.importlib.import_module", return_value=experiment), \
+                 redirect_stdout(StringIO()):
+                with self.assertRaises(type(error)):
+                    main(["train", "--module", "p1", "--experiment-id", "lr-v1",
+                          "--indices", "all"])
+                self.assertEqual(worker.call_count, 1)
+
+    def test_existing_single_index_path_still_trains_one_config(self):
+        experiment = SimpleNamespace(RUNS=[Config(batch_size=64), Config(batch_size=128)])
+        trainer = Mock()
+        with patch("colab.a1_runner.importlib.import_module", return_value=experiment), \
+             patch.dict(sys.modules, {"train": SimpleNamespace(train=trainer)}), \
+             redirect_stdout(StringIO()):
+            main(["train", "--module", "p1", "--experiment-id", "lr-v1", "--index", "1"])
+        trainer.assert_called_once()
+        config = trainer.call_args.args[0]
+        self.assertEqual(config.batch_size, 128)
+        self.assertEqual(config.num_micro_batches, 1)
 
 
 if __name__ == "__main__":

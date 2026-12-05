@@ -194,11 +194,13 @@ def main():
 
     首次使用 `experiments.a1_basics.pilot`（6,400 条序列），通过后切换到各题模块。
     在 Drive 工作目录中编辑对应 `.py` 的 `RUNS` 并保存，再运行第 6 步预览。
-    原始 P2 定义 24 个配置，这里每次只跑 `RUN_INDEX` 选中的一条。
+    `RUN_INDICES` 留空时只跑 `RUN_INDEX`；填 `1-11`、`0,2,5` 或 `all` 可依次跑多个。
+    范围包含两个端点。批量任务共用启动时的源码快照，每个配置使用独立进程和 W&B run。
 
     同一组对照保持 `EXPERIMENT_ID`；新一组实验换标识。每次点击训练都会生成新的 run，
-    重复相同索引也会重新训练。`MICRO_BATCH_SIZE` 是请求的每次前向序列数上限；
-    实际使用它与有效 batch size 的最大公约数，以训练时打印值为准。
+    重复相同索引也会重新训练。`MICRO_BATCH_SIZE=0` 自动使用所选 run 的完整 batch size，
+    不做梯度累积；设为正数时，它是请求的每次前向序列数上限，实际使用它与有效
+    batch size 的最大公约数，以训练时打印值为准。
     有效 batch size 仍来自 `.py`。最终精度和梯度累积配置会显示并记录到 W&B。
     """)
     code(r'''
@@ -207,7 +209,10 @@ def main():
     EXPERIMENT_ID = "pilot-v1" #@param {type:"string"}
     # 实验标识使用字母、数字和短横线，也用于 run 名称。
     RUN_INDEX = 0 #@param {type:"integer"}
-    MICRO_BATCH_SIZE = 4 #@param {type:"integer"}
+    # 留空用 RUN_INDEX；例如 "1-11"、"0,2,5"；"all" 跑全部，不自动跳过已完成的 run。
+    RUN_INDICES = "" #@param {type:"string"}
+    # 0 = 自动使用所选 run 的 batch_size；显存不足时可设为 4、8 等正数。
+    MICRO_BATCH_SIZE = 0 #@param {type:"integer"}
 
     def launch(action, *arguments):
         # 每次启动都从 Drive 复制最新文件，新解释器不会复用旧的 import 缓存。
@@ -225,21 +230,26 @@ def main():
     markdown("""
     ## 6. 预览脚本中的 RUNS
 
-    修改 `.py` 后运行本单元确认列表。它不会启动训练；选择索引仍在第 5 步修改。
+    修改 `.py` 后运行本单元确认列表，以及当前设置对应的 microbatch 和梯度累积次数。
+    它不会启动训练；会先显示待跑索引队列，选择索引仍在第 5 步修改。
     """)
-    code('launch("list")')
+    code('launch("list", "--index", RUN_INDEX, "--indices", RUN_INDICES,\n'
+         '       "--micro-batch-size", MICRO_BATCH_SIZE)')
 
     markdown("""
     ## 7. 在 Colab GPU 上启动选中的实验
 
     勾选后运行。保持单元格运行，终端会打印 W&B run 链接；训练曲线在网页实时查看。
-    停止或 runtime 结束后，这条实验不续跑；再次启动会创建新 run。
+    每个配置完成后才启动下一个；失败或停止时不再启动后续任务。
+    runtime 结束后队列不会在后台继续，也不恢复中断训练。再次启动会创建新 run，
+    不自动跳过已完成的索引；例如索引 0 已完成，则填 `1-11` 继续其余配置。
     """)
     code(r'''
-    #@title 启动一个新 run
+    #@title 按顺序训练选中的 runs
     RUN_TRAINING = False #@param {type:"boolean"}
     if RUN_TRAINING:
-        launch("train", "--index", RUN_INDEX, "--model-dir", MODEL_DIR,
+        launch("train", "--index", RUN_INDEX, "--indices", RUN_INDICES,
+               "--model-dir", MODEL_DIR,
                "--precision", PRECISION, "--micro-batch-size", MICRO_BATCH_SIZE)
     else:
         print("预览配置后勾选 RUN_TRAINING，运行本单元。")

@@ -1,0 +1,152 @@
+{
+  "source": "https://forge.coreweave.com/wandb/wphuirtp-uc-san-diego/cs312/workspace?nw=nwuserwphuirtp",
+  "input_file": "D:\\codingProjects\\CS312\\outputs\\p2_log_scaling\\p2_final_metrics.json",
+  "formula": "log10(final_val_loss) = a + b * log10(parameter_count)",
+  "prediction_formula": "10 ** a * parameter_count ** b",
+  "fit_depths": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "evaluation_depths": [
+    8,
+    9
+  ],
+  "fits": [
+    {
+      "setup": "Baseline",
+      "learning_rate": 0.003,
+      "lr_schedule": "linear",
+      "dropout": 0.0,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 0.9603171862192618,
+      "slope_b": -0.06571852949757113,
+      "train_log_space_r_squared": 0.99537261746786
+    },
+    {
+      "setup": "Constant LR",
+      "learning_rate": 0.003,
+      "lr_schedule": "constant",
+      "dropout": 0.0,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 0.8472508263591466,
+      "slope_b": -0.04638213559970404,
+      "train_log_space_r_squared": 0.9971206713171282
+    },
+    {
+      "setup": "Dropout",
+      "learning_rate": 0.003,
+      "lr_schedule": "linear",
+      "dropout": 0.2,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 1.0047227569788935,
+      "slope_b": -0.06904028011907541,
+      "train_log_space_r_squared": 0.9994518645239464
+    },
+    {
+      "setup": "High LR",
+      "learning_rate": 0.03,
+      "lr_schedule": "linear",
+      "dropout": 0.0,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 0.8888494754009703,
+      "slope_b": -0.054688039911624214,
+      "train_log_space_r_squared": 0.9953944392456279
+    }
+  ],
+  "predictions": [
+    {
+      "setup": "Baseline",
+      "depth": 8,
+      "parameter_count": 34612736,
+      "predicted_loss": 2.9164174449979776,
+      "actual_loss": 2.930171489715576,
+      "prediction_minus_actual": -0.013754044717598557,
+      "relative_error_percent": -0.4693938483079577
+    },
+    {
+      "setup": "Baseline",
+      "depth": 9,
+      "parameter_count": 48027456,
+      "predicted_loss": 2.854308997255814,
+      "actual_loss": 2.88413405418396,
+      "prediction_minus_actual": -0.029825056928145965,
+      "relative_error_percent": -1.0341078593375126
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 8,
+      "parameter_count": 34612736,
+      "predicted_loss": 3.144596763792066,
+      "actual_loss": 3.1637988090515137,
+      "prediction_minus_actual": -0.019202045259447686,
+      "relative_error_percent": -0.6069300362751048
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 9,
+      "parameter_count": 48027456,
+      "predicted_loss": 3.0971834856932063,
+      "actual_loss": 3.1096320152282715,
+      "prediction_minus_actual": -0.012448529535065145,
+      "relative_error_percent": -0.40032162886486505
+    },
+    {
+      "setup": "Dropout",
+      "depth": 8,
+      "parameter_count": 34612736,
+      "predicted_loss": 3.049381747879966,
+      "actual_loss": 3.064427614212036,
+      "prediction_minus_actual": -0.015045866332070279,
+      "relative_error_percent": -0.4909845565381077
+    },
+    {
+      "setup": "Dropout",
+      "depth": 9,
+      "parameter_count": 48027456,
+      "predicted_loss": 2.9811962375364494,
+      "actual_loss": 2.996784210205078,
+      "prediction_minus_actual": -0.015587972668628769,
+      "relative_error_percent": -0.5201566604477685
+    },
+    {
+      "setup": "High LR",
+      "depth": 8,
+      "parameter_count": 34612736,
+      "predicted_loss": 2.9960112511014256,
+      "actual_loss": 3.024049997329712,
+      "prediction_minus_actual": -0.028038746228286282,
+      "relative_error_percent": -0.9271918868089144
+    },
+    {
+      "setup": "High LR",
+      "depth": 9,
+      "parameter_count": 48027456,
+      "predicted_loss": 2.942821135554773,
+      "actual_loss": 2.9911794662475586,
+      "prediction_minus_actual": -0.0483583306927855,
+      "relative_error_percent": -1.616697735407068
+    }
+  ]
+}

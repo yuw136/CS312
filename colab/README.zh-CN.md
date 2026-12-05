@@ -40,16 +40,27 @@ Notebook 第 1 步首次解压后，可编辑目录如下：
 6. 在 W&B 检查训练曲线，然后运行第 8 步上传分析图。
 
 训练使用 Colab 的 CUDA PyTorch，不执行仓库的 `uv sync`。运行精度在 notebook 中明确设置，
-`MICRO_BATCH_SIZE` 指定每次前向处理序列数的上限，实际有效 batch 仍来自 `.py`。
-当 batch size 不能被该值整除时，runner 使用两者的最大公约数作为 microbatch size。
+`MICRO_BATCH_SIZE=0`（默认）在启动时读取所选 run 的 `batch_size`，整批处理，不做梯度累积。
+设为正数时，它指定每次前向处理序列数的上限，实际有效 batch 仍来自 `.py`。
+当 batch size 不能被该正数整除时，runner 使用两者的最大公约数作为 microbatch size。
+第 6 步预览会显示各 run 的 `batch`、实际 `microbatch` 和 `accumulation`，无需启动训练即可核对。
 实际精度和梯度累积配置会打印并记录。GPU、精度和梯度累积都会影响耗时，
 不能把 Modal H100 的约十分钟直接当作 Colab 的耗时。
 
 ## 每次实验
 
-修改 Drive 目录中的题目脚本，例如 P1 的 `RUNS`；保存后选择模块、`RUN_INDEX` 和
+修改 Drive 目录中的题目脚本，例如 P1 的 `RUNS`；保存后选择模块、索引和
 `EXPERIMENT_ID`。同一组对照使用同一个标识，新一组实验换标识。
-每次点击训练只执行选中的配置，并创建新的 W&B run；重复点击会重新训练。
+`RUN_INDICES` 留空时只跑 `RUN_INDEX`；填 `0,2,5` 指定多个索引，`1-11` 表示索引 1 到 11
+（包含端点），`all` 表示所有配置。第 6 步显示待跑队列，第 7 步在同一个 runtime 中依次训练。
+各配置共用本次启动的源码快照，但各自在独立进程中训练并创建新的 W&B run。
+run 名称自动包含索引、学习率、weight decay、batch size、warmup 比例和 scheduler 名字，
+例如 `p1-v1-r0-lr0.001wd0.1-bs64-wp0.01-schedlinear-时间戳-随机标识`。
+`wp` 表示 warmup 比例；显式设置 `warmup_steps` 时额外添加 `ws` 步数，实际训练以步数为准。
+`sched` 后是 `TrainConfig.lr_schedule` 的值。第 6 步的 `label`
+显示名称中的参数部分；索引仍须使用整数，不能用参数标签代替。
+失败或停止时不再启动后续任务；runtime 结束后队列不会在后台继续。
+重复启动会重新训练，不自动跳过完成的索引；如果 0 已完成，用 `1-11` 继续其余配置。
 本版本不保存中途 checkpoint，也不恢复中断训练。脚本的 `save_model=True` 时仍保存最终模型。
 
 每次预览、训练和分析都在新 Python 进程中读取最新源码，不复用 notebook 的模块缓存。

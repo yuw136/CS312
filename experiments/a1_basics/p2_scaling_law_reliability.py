@@ -59,8 +59,11 @@ def analyze(runs):
 def main():
     from modal_train import launch_training_jobs
 
-    launch_training_jobs(RUNS)
-
+    launch_training_jobs(
+        RUNS[:1],             # 只提交第一组
+        gpu="H100",
+        max_parallel_runs=1,
+    )
 
 if __name__ == "__main__":
     main()

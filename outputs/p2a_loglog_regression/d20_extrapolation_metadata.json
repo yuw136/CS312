@@ -1,0 +1,393 @@
+{
+  "fit_source": "regression_results.json",
+  "fits": [
+    {
+      "setup": "Baseline",
+      "learning_rate": 0.003,
+      "lr_schedule": "linear",
+      "dropout": 0.0,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 0.9603171862192618,
+      "slope_b": -0.06571852949757113,
+      "train_log_space_r_squared": 0.99537261746786
+    },
+    {
+      "setup": "Constant LR",
+      "learning_rate": 0.003,
+      "lr_schedule": "constant",
+      "dropout": 0.0,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 0.8472508263591466,
+      "slope_b": -0.04638213559970404,
+      "train_log_space_r_squared": 0.9971206713171282
+    },
+    {
+      "setup": "Dropout",
+      "learning_rate": 0.003,
+      "lr_schedule": "linear",
+      "dropout": 0.2,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 1.0047227569788935,
+      "slope_b": -0.06904028011907541,
+      "train_log_space_r_squared": 0.9994518645239464
+    },
+    {
+      "setup": "High LR",
+      "learning_rate": 0.03,
+      "lr_schedule": "linear",
+      "dropout": 0.0,
+      "fit_depths": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "intercept_a": 0.8888494754009703,
+      "slope_b": -0.054688039911624214,
+      "train_log_space_r_squared": 0.9953944392456279
+    }
+  ],
+  "prediction_formula": "10**a * N_total**b",
+  "observed_points_plotted": false,
+  "parameter_count_formula": "59392*d**3 + 128*d**2 + 524480*d",
+  "architecture_source": [
+    "model_config.py:depth_model_config",
+    "modeling.py:AutoregressiveLM"
+  ],
+  "depths_19_20": "Same architecture rule, extrapolated beyond named MODEL_CONFIGS d4-d18.",
+  "kaplan_reference": {
+    "source": "https://arxiv.org/pdf/2001.08361",
+    "equation": "1.1",
+    "formula": "(8.8e13 / N_non_embedding)**0.076",
+    "note": "Published curve on its own parameter-count convention; not recalibrated to course data."
+  },
+  "predictions": [
+    {
+      "setup": "Baseline",
+      "depth": 8,
+      "parameter_count_total": 34612736,
+      "predicted_loss": 2.9164174449979776
+    },
+    {
+      "setup": "Baseline",
+      "depth": 9,
+      "parameter_count_total": 48027456,
+      "predicted_loss": 2.854308997255814
+    },
+    {
+      "setup": "Baseline",
+      "depth": 10,
+      "parameter_count_total": 64649600,
+      "predicted_loss": 2.7990991639398106
+    },
+    {
+      "setup": "Baseline",
+      "depth": 11,
+      "parameter_count_total": 84835520,
+      "predicted_loss": 2.7495569350726083
+    },
+    {
+      "setup": "Baseline",
+      "depth": 12,
+      "parameter_count_total": 108941568,
+      "predicted_loss": 2.7047344965288005
+    },
+    {
+      "setup": "Baseline",
+      "depth": 13,
+      "parameter_count_total": 137324096,
+      "predicted_loss": 2.6638909134461883
+    },
+    {
+      "setup": "Baseline",
+      "depth": 14,
+      "parameter_count_total": 170339456,
+      "predicted_loss": 2.6264385957718694
+    },
+    {
+      "setup": "Baseline",
+      "depth": 15,
+      "parameter_count_total": 208344000,
+      "predicted_loss": 2.5919053123984583
+    },
+    {
+      "setup": "Baseline",
+      "depth": 16,
+      "parameter_count_total": 251694080,
+      "predicted_loss": 2.5599068714440265
+    },
+    {
+      "setup": "Baseline",
+      "depth": 17,
+      "parameter_count_total": 300746048,
+      "predicted_loss": 2.5301271917185613
+    },
+    {
+      "setup": "Baseline",
+      "depth": 18,
+      "parameter_count_total": 355856256,
+      "predicted_loss": 2.5023035603200077
+    },
+    {
+      "setup": "Baseline",
+      "depth": 19,
+      "parameter_count_total": 417381056,
+      "predicted_loss": 2.4762155782759536
+    },
+    {
+      "setup": "Baseline",
+      "depth": 20,
+      "parameter_count_total": 485676800,
+      "predicted_loss": 2.4516767646281545
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 8,
+      "parameter_count_total": 34612736,
+      "predicted_loss": 3.144596763792066
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 9,
+      "parameter_count_total": 48027456,
+      "predicted_loss": 3.0971834856932063
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 10,
+      "parameter_count_total": 64649600,
+      "predicted_loss": 3.0547811521120334
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 11,
+      "parameter_count_total": 84835520,
+      "predicted_loss": 3.0165217367788184
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 12,
+      "parameter_count_total": 108941568,
+      "predicted_loss": 2.981732108131449
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 13,
+      "parameter_count_total": 137324096,
+      "predicted_loss": 2.949882742613816
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 14,
+      "parameter_count_total": 170339456,
+      "predicted_loss": 2.9205513463487796
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 15,
+      "parameter_count_total": 208344000,
+      "predicted_loss": 2.893396808506695
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 16,
+      "parameter_count_total": 251694080,
+      "predicted_loss": 2.868140325794958
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 17,
+      "parameter_count_total": 300746048,
+      "predicted_loss": 2.8445515433622695
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 18,
+      "parameter_count_total": 355856256,
+      "predicted_loss": 2.8224382433191164
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 19,
+      "parameter_count_total": 417381056,
+      "predicted_loss": 2.801638573118943
+    },
+    {
+      "setup": "Constant LR",
+      "depth": 20,
+      "parameter_count_total": 485676800,
+      "predicted_loss": 2.7820151155238007
+    },
+    {
+      "setup": "Dropout",
+      "depth": 8,
+      "parameter_count_total": 34612736,
+      "predicted_loss": 3.049381747879966
+    },
+    {
+      "setup": "Dropout",
+      "depth": 9,
+      "parameter_count_total": 48027456,
+      "predicted_loss": 2.9811962375364494
+    },
+    {
+      "setup": "Dropout",
+      "depth": 10,
+      "parameter_count_total": 64649600,
+      "predicted_loss": 2.92064722603027
+    },
+    {
+      "setup": "Dropout",
+      "depth": 11,
+      "parameter_count_total": 84835520,
+      "predicted_loss": 2.8663652482716326
+    },
+    {
+      "setup": "Dropout",
+      "depth": 12,
+      "parameter_count_total": 108941568,
+      "predicted_loss": 2.8172971631521597
+    },
+    {
+      "setup": "Dropout",
+      "depth": 13,
+      "parameter_count_total": 137324096,
+      "predicted_loss": 2.772620576210954
+    },
+    {
+      "setup": "Dropout",
+      "depth": 14,
+      "parameter_count_total": 170339456,
+      "predicted_loss": 2.7316839184789394
+    },
+    {
+      "setup": "Dropout",
+      "depth": 15,
+      "parameter_count_total": 208344000,
+      "predicted_loss": 2.693963992394563
+    },
+    {
+      "setup": "Dropout",
+      "depth": 16,
+      "parameter_count_total": 251694080,
+      "predicted_loss": 2.6590354770476883
+    },
+    {
+      "setup": "Dropout",
+      "depth": 17,
+      "parameter_count_total": 300746048,
+      "predicted_loss": 2.6265487078996332
+    },
+    {
+      "setup": "Dropout",
+      "depth": 18,
+      "parameter_count_total": 355856256,
+      "predicted_loss": 2.596213254867053
+    },
+    {
+      "setup": "Dropout",
+      "depth": 19,
+      "parameter_count_total": 417381056,
+      "predicted_loss": 2.5677856192291033
+    },
+    {
+      "setup": "Dropout",
+      "depth": 20,
+      "parameter_count_total": 485676800,
+      "predicted_loss": 2.541059896585372
+    },
+    {
+      "setup": "High LR",
+      "depth": 8,
+      "parameter_count_total": 34612736,
+      "predicted_loss": 2.9960112511014256
+    },
+    {
+      "setup": "High LR",
+      "depth": 9,
+      "parameter_count_total": 48027456,
+      "predicted_loss": 2.942821135554773
+    },
+    {
+      "setup": "High LR",
+      "depth": 10,
+      "parameter_count_total": 64649600,
+      "predicted_loss": 2.8953757914248976
+    },
+    {
+      "setup": "High LR",
+      "depth": 11,
+      "parameter_count_total": 84835520,
+      "predicted_loss": 2.852667145117067
+    },
+    {
+      "setup": "High LR",
+      "depth": 12,
+      "parameter_count_total": 108941568,
+      "predicted_loss": 2.813915876529226
+    },
+    {
+      "setup": "High LR",
+      "depth": 13,
+      "parameter_count_total": 137324096,
+      "predicted_loss": 2.778510590141565
+    },
+    {
+      "setup": "High LR",
+      "depth": 14,
+      "parameter_count_total": 170339456,
+      "predicted_loss": 2.7459648781556463
+    },
+    {
+      "setup": "High LR",
+      "depth": 15,
+      "parameter_count_total": 208344000,
+      "predicted_loss": 2.7158866991439234
+    },
+    {
+      "setup": "High LR",
+      "depth": 16,
+      "parameter_count_total": 251694080,
+      "predicted_loss": 2.6879562605951226
+    },
+    {
+      "setup": "High LR",
+      "depth": 17,
+      "parameter_count_total": 300746048,
+      "predicted_loss": 2.6619098255699845
+    },
+    {
+      "setup": "High LR",
+      "depth": 18,
+      "parameter_count_total": 355856256,
+      "predicted_loss": 2.6375276945001334
+    },
+    {
+      "setup": "High LR",
+      "depth": 19,
+      "parameter_count_total": 417381056,
+      "predicted_loss": 2.6146251673500354
+    },
+    {
+      "setup": "High LR",
+      "depth": 20,
+      "parameter_count_total": 485676800,
+      "predicted_loss": 2.5930456612353425
+    }
+  ]
+}

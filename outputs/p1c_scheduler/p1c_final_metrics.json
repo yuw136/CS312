@@ -1,0 +1,40 @@
+{
+  "source_url": "https://forge.coreweave.com/wandb/wphuirtp-uc-san-diego/cs312/groups/p1c-pairs-v1/table",
+  "retrieved_date": "2026-12-01",
+  "all_finished": true,
+  "completion_verified": "All 24 runs: State=finished, progress=1, optimizer_step+1=end_step=total_steps.",
+  "metric_definition": "Final logged val_loss and train_loss; train_loss is the last training batch, validation is the final validation evaluation.",
+  "common_config": {"model_name":"d8","model_seed":42,"data_seed":42,"num_epochs":1,"num_train_sequences":600000,"train_tokens":614400000,"num_micro_batches":1,"min_lr_ratio":0},
+  "blocks": [
+    {"factor":"wd","label":"Weight decay","run_start":0,"run_end":5,"low":0.1,"high":0.2,"fixed":{"lr":0.003,"bs":64,"wp":0.01}},
+    {"factor":"wp","label":"Warmup rate","run_start":6,"run_end":11,"low":0.01,"high":0.05,"fixed":{"lr":0.003,"bs":64,"wd":0.1}},
+    {"factor":"lr","label":"Learning rate","run_start":12,"run_end":17,"low":0.001,"high":0.009,"fixed":{"wd":0.1,"bs":64,"wp":0.01}},
+    {"factor":"bs","label":"Batch size","run_start":18,"run_end":23,"low":64,"high":128,"fixed":{"lr":0.003,"wd":0.1,"wp":0.01}}
+  ],
+  "runs": [
+    {"run":0,"schedule":"linear","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.8881452083587646,"val":2.9305872917175293},
+    {"run":1,"schedule":"wsd0.2","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.8953497409820557,"val":2.9417195320129395},
+    {"run":2,"schedule":"cos","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.9014153480529785,"val":2.94057559967041},
+    {"run":3,"schedule":"linear","lr":0.003,"wd":0.2,"bs":64,"wp":0.01,"train":2.8790364265441895,"val":2.9229559898376465},
+    {"run":4,"schedule":"wsd0.2","lr":0.003,"wd":0.2,"bs":64,"wp":0.01,"train":2.9095332622528076,"val":2.953310012817383},
+    {"run":5,"schedule":"cos","lr":0.003,"wd":0.2,"bs":64,"wp":0.01,"train":2.884425640106201,"val":2.929136037826538},
+    {"run":6,"schedule":"linear","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.8925328254699707,"val":2.9319167137145996},
+    {"run":7,"schedule":"wsd0.2","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.897524833679199,"val":2.9392940998077393},
+    {"run":8,"schedule":"cos","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.8949670791625977,"val":2.9369404315948486},
+    {"run":9,"schedule":"linear","lr":0.003,"wd":0.1,"bs":64,"wp":0.05,"train":2.887265682220459,"val":2.9241435527801514},
+    {"run":10,"schedule":"wsd0.2","lr":0.003,"wd":0.1,"bs":64,"wp":0.05,"train":2.89204740524292,"val":2.9367189407348633},
+    {"run":11,"schedule":"cos","lr":0.003,"wd":0.1,"bs":64,"wp":0.05,"train":2.8884027004241943,"val":2.9301321506500244},
+    {"run":12,"schedule":"linear","lr":0.001,"wd":0.1,"bs":64,"wp":0.01,"train":2.9322707653045654,"val":2.9741950035095215},
+    {"run":13,"schedule":"wsd0.2","lr":0.001,"wd":0.1,"bs":64,"wp":0.01,"train":2.906977415084839,"val":2.947256326675415},
+    {"run":14,"schedule":"cos","lr":0.001,"wd":0.1,"bs":64,"wp":0.01,"train":2.9405901432037354,"val":2.9803481101989746},
+    {"run":15,"schedule":"linear","lr":0.009,"wd":0.1,"bs":64,"wp":0.01,"train":2.9181551933288574,"val":2.961002826690674},
+    {"run":16,"schedule":"wsd0.2","lr":0.009,"wd":0.1,"bs":64,"wp":0.01,"train":2.9489939212799072,"val":2.9961624145507812},
+    {"run":17,"schedule":"cos","lr":0.009,"wd":0.1,"bs":64,"wp":0.01,"train":2.9135844707489014,"val":2.95816707611084},
+    {"run":18,"schedule":"linear","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.887085199356079,"val":2.9316766262054443},
+    {"run":19,"schedule":"wsd0.2","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.8921306133270264,"val":2.939525604248047},
+    {"run":20,"schedule":"cos","lr":0.003,"wd":0.1,"bs":64,"wp":0.01,"train":2.8946237564086914,"val":2.9379477500915527},
+    {"run":21,"schedule":"linear","lr":0.003,"wd":0.1,"bs":128,"wp":0.01,"train":2.913686752319336,"val":2.95224666595459},
+    {"run":22,"schedule":"wsd0.2","lr":0.003,"wd":0.1,"bs":128,"wp":0.01,"train":2.9084513187408447,"val":2.9500694274902344},
+    {"run":23,"schedule":"cos","lr":0.003,"wd":0.1,"bs":128,"wp":0.01,"train":2.917389392852783,"val":2.961390256881714}
+  ]
+}
